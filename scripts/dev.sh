@@ -6,7 +6,7 @@
 #   scripts/dev.sh install      installDebug on the emulator (emulator-5554)
 #   scripts/dev.sh run          install + launch the app
 #   scripts/dev.sh test         JVM unit tests
-#   scripts/dev.sh phone        release build (R8) installed on the USB phone for user 0
+#   scripts/dev.sh phone        release build (R8) installed on the test phone (TEST_PHONE) for user 0
 #   scripts/dev.sh emu          release build (R8) installed on the emulator
 #   scripts/dev.sh log          logcat for the app only
 #   scripts/dev.sh share URL    share a link to Reedr the way another app would
@@ -31,8 +31,7 @@ case "${1:-build}" in
   run)     gradle installDebug && emu_adb shell am start -n "$PKG/.ui.MainActivity" ;;
   test)    gradle testDebugUnitTest ;;
   phone)   gradle assembleRelease
-           phone=$(adb devices | awk 'NR>1 && $2=="device" && $1!~/^emulator-/ {print $1; exit}')
-           [ -n "$phone" ] || { echo "no USB phone found (adb devices)" >&2; exit 1; }
+           phone=$(test_phone) || exit 1   # the configured TEST_PHONE (toolkit env.sh), never a protected device
            adb -s "$phone" install -r --user 0 "$RELEASE" ;;
   emu)     gradle assembleRelease && emu_adb install -r "$RELEASE" && emu_adb shell am start -n "$PKG/.ui.MainActivity" ;;
   log)     emu_adb logcat --pid="$(emu_adb shell pidof -s $PKG | tr -d '\r')" ;;
