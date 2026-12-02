@@ -6,3 +6,9 @@ local.properties
 .DS_Store
 .idea/
 *.iml
+
+# Signing keys and passwords never go in the repo (they live in ~/.config/signing/reedr/)
+*.jks
+*.keystore
+*.p12
+signing.properties

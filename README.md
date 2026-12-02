@@ -59,6 +59,10 @@ scripts/dev.sh emu                     # the same release build on the emulator
 scripts/dev.sh share https://…         # share a link to Reedr as another app would
 ```
 
+## Signing
+
+Releases and local builds are signed with Reedr's own key (`CN=Antonio Costa`, certificate SHA-256 `8A:4D:0D:EA:3E:26:F1:F7:3C:74:B6:23:17:59:0B:C5:BF:44:41:58:44:CE:DB:2A:82:E1:13:DF:A7:07:57:92`). It lives outside the repo in `~/.config/signing/reedr/` (`release.jks`, and `signing.properties` with `storePassword`, `keyAlias` and `keyPassword`). Without that folder, Gradle's debug key signs instead, and that build does not install over a release. Until 2 December 2026 Reedr was signed with a generic Android debug key, so an install from before then must be uninstalled once.
+
 ## Icon
 
 The icon source is `art/reedr.svg` (512px pixel art). `scripts/gen-icon.py` regenerates the launcher drawables and the README's logo (`art/reedr-round.svg`, the icon on a white circle) from it. `scripts/phones.py` frames three full-screen emulator captures into `docs/phones.png`.

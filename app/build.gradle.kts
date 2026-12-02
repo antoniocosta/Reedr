@@ -1,8 +1,15 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
+
+// Reedr's own release key lives outside the repo: ~/.config/signing/reedr/release.jks, with its alias and passwords in
+// signing.properties next to it. Without that folder (a clean clone elsewhere) builds fall back to Gradle's debug key.
+val reedrSigningDir = File(System.getProperty("user.home"), ".config/signing/reedr")
+val reedrSigning = File(reedrSigningDir, "signing.properties").takeIf { it.isFile }?.let { f -> Properties().apply { f.inputStream().use(::load) } }
 
 android {
     namespace = "net.uncorp.reedr"
@@ -17,10 +24,24 @@ android {
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     androidResources { localeFilters += listOf("en") }
+    signingConfigs {
+        if (reedrSigning != null) create("reedr") {
+            storeFile = File(reedrSigningDir, "release.jks")
+            storePassword = reedrSigning.getProperty("storePassword")
+            keyAlias = reedrSigning.getProperty("keyAlias")
+            keyPassword = reedrSigning.getProperty("keyPassword")
+            enableV2Signing = true
+            enableV3Signing = true
+        }
+    }
+    // Debug and release share the app ID, so both sign with the release key: Either one installs over the other
+    val reedrKey = signingConfigs.findByName("reedr") ?: signingConfigs.getByName("debug")
     buildTypes {
+        debug {
+            signingConfig = reedrKey
+        }
         release {
-            // signed with the debug key, like the other apps of the collection (sideloaded, not on a store)
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = reedrKey
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
